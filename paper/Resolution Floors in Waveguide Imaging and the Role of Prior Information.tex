@@ -1,0 +1,85 @@
+\documentclass[aps,prl,reprint,superscriptaddress]{revtex4-2}
+
+\usepackage{graphicx}   
+\usepackage{amsmath, amssymb}    
+\usepackage{bm}         
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}  
+
+\begin{document}
+
+\title{Resolution Floors in Waveguide Imaging and the Role of Prior Information}
+
+\author{Jordan Tierney}
+\email{jetierney@mines.edu}
+\affiliation{Department of Applied Mathematics \& Statistics, Colorado School of Mines, Golden, Colorado 80401, USA}
+
+
+\date{\today}
+
+\begin{abstract}
+\noindent We test whether increasing the number of propagating modes $J=\lfloor kh/\pi\rfloor$ continues to improve support recovery in a two-dimensional acoustic waveguide. Although the imaging-kernel width decreases approximately as $h/J$, the imaging-functional error stalls near $E\approx1.1$, whereas a four-parameter nonlinear least-squares inversion reduces the error to $0.409\pm0.054$ at $J=15$ with $10\%$ noise.
+\end{abstract}
+
+\maketitle
+
+Direct and orthogonality-based sampling methods provide fast qualitative reconstructions of unknown scatterers without repeatedly solving a forward problem, making them attractive for inverse scattering in large domains~\cite{potthast2010study,ito2012direct}. In acoustic waveguides, however, imaging quality is fundamentally constrained by modal propagation. Unlike free space, a waveguide confines waves between sound-hard boundaries and supports only a finite number of propagating transverse modes. This modal structure provides a natural setting for investigating how physical bandwidth limits reconstruction accuracy.\\
+Consider the two-dimensional waveguide $W=\mathbb{R}\times(0,h)$ with Neumann boundary conditions on the upper and lower walls. Separation of variables yields the orthonormal modal basis $\{\theta_n\}_{n=0}^\infty$ with transverse wave numbers $k_{2,n}=n\pi/h$ and longitudinal propagation constants $\beta_n=\sqrt{k^2-k_{2,n}^2}$~\cite{bourgeois2008linear}. Modes with real $\beta_n$ propagate energy through the guide, while modes with imaginary $\beta_n$ decay exponentially away from the scatterer and do not contribute to far-field measurements. Consequently, only \[J=\left\lfloor \frac{kh}{\pi}\right\rfloor\] modes are available to reconstruct the medium, making $J$ the effective information bandwidth of the inverse problem.\\
+This modal truncation motivates a simple resolution hypothesis. As the wavenumber increases, additional propagating modes narrow the imaging kernel and improve localization. Yet practical reconstructions must also contend with sidelobes, multiple scattering, thresholding choices, and model mismatch. We therefore test the quantitative claim that the waveguide imaging kernel has full width at half maximum (FWHM) \[W(J)\sim h/J,\] while the binary support error of the imaging functional ceases to improve once the kernel width falls below the physical thickness of the target. We further investigate whether this apparent resolution floor reflects a fundamental limitation of the reconstruction strategy. To that end, we compare the imaging functional with a low-dimensional nonlinear least-squares inversion that incorporates prior geometric information through a four-parameter ring model.\\
+All lengths are reported in a waveguide unit $L_0$. Following the volume-scattering contrast formulation of inverse scattering~\cite{colton2013inverse}, the total field satisfies a Lippmann--Schwinger integral equation involving the waveguide Green's function. The resulting representation explicitly describes how the scatterer couples energy into the finite set of propagating modes and forms the basis of the forward solver used throughout this study.\\
+We consider a waveguide of height $h=4L_0$ illuminated by a plane-wave source located at $a=5L_0$. A receiver array containing $N_2=200$ measurements is placed along $x_1=t=4L_0$ and spans the interval $x_2\in[0,h]$. The scattering object is an annulus centered at $(c_1,c_2)=(0,2)L_0$ with inner radius $r_{in}=0.3L_0$, outer radius $r_{out}=0.6L_0$, and contrast $q_0=0.2$ on a $100\times100$ grid.\\
+The annulus is parameterized by $\bm{m}=(c_1,c_2,s_r,s_q)^\top$ where $r_{in}=0.3L_0s_r$, $r_{out}=0.6L_0s_r$, and $q_0=0.2s_q$ giving $\bm{m}=(0,2,1,1)^\top$. Synthetic measurements are generated according to \begin{equation}
+    \bm{d}=g({\bm m}_{\mathrm{true}}) + {\bm\epsilon}, \label{eq:forward}
+\end{equation} where $g({\bm m})$ evaluates the scattered field through an $M=20$-term Neumann-series approximation. The moderate contrast $q_0=0.2$ was chosen to maintain Neumann-series convergence throughout the tested waveumber range $k\in\{4,6,8,10,12,14,16\}$ corresponding to $J\in\{5,7,10,12,15,17,20\}$.\\
+Independent complex Gaussian noise $\epsilon_\nu\sim\mathcal{CN}(0,2\sigma_{re}^2)$ is added with \[\sigma_{re}=\eta\|g({\bm m}_\mathrm{true})\|_2/\sqrt{2LN_2} \] where $\eta\in\{0.02,0.10\}$. Fixed random seeds are used for every $(\eta,k)$ trial. The assumption of known uncorrelated variance is idealized but isolates resolution effects from uncertainties in the noise model.\\
+A simple theoretical prediction follows from the modal structure of the imaging kernel, \[K_J(z,y)=\sum_{n=0}^J\frac{e^{i\beta_n(z_1-y_1)}}{4\beta_n}\theta_n(z_2)\theta_n(y_2), \] which acts as a point-spread function for the imaging functional~\cite{ito2012direct}. As additional propagating modes become available, the largest resolved transverse wavenumber increases to \[k_{2,\max}=\frac{J\pi}{h}.\] The kernel therefore approaches a truncated Fourier representation of a delta distribution, implying \begin{equation}
+    W(J)\sim\frac{\pi}{k_{2,\max}}=\frac{h}{J}. \label{eq:scaling}
+\end{equation} We measure $W(J)$ as the central-peak FWHM of $|K_J(0,x_2)|$ about $(0,h/2)$.\\
+To separate limitations imposed by modal bandwidth from those imposed by the reconstruction procedure, we compare two inversion strategies using identical synthetic data. First, the imaging functional $I_z$ (exponent $p=2$, $20$ trials per setting) forms a direct medium-contrast indicator without iterating $g$~\cite{ito2012direct}. Second, trust-region-reflective NLS minimizes \begin{equation}
+    \Phi(\bm{m})=\tfrac{1}{2}\|\tilde{g}(\bm{m})-\tilde{\bm{d}}\|_2^2 \label{eq:nls}
+\end{equation} over box bounds, where tildes stack real and imaginary parts. We start at $\bm{m}_0=(0.2, 1.85, 1.1, 0.85)^\top$, use finite-difference step $3\times10^{-2}$ (comparable to $\Delta x_2$ so mask boundaries move), cap iterations at $5$, and run $3$ trials at $k\in\{4,8,12,16\}$ for $\eta=0.1$, plus a $2\%$ noise check at one wavenumber ($k=12,J=15,3$ trials). Because qualitative indicators target support rather than amplitude~\cite{borcea2019factorization}, both methods are scored by relative binary support error \begin{equation}
+    E = \frac{\|\mathbb{I}(f/\max f>0.5)-\mathbb{I}(q>0)\|_2}{\|\mathbb{I}(q>0)\|_2}. \label{eq:error}
+\end{equation}
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=\columnwidth]{Final Paper/figures/fig1_reconstructions.png}
+    \caption{Reconstructions at $k=12$ ($J=15$m $10\%$ noise). Top: true contrast. Middle: imaging functional $I_z$. Bottom: NLS reconstruction. All panels use the same spatial domain and color scale.}
+    \label{fig:recon}
+\end{figure}
+Figure~\ref{fig:recon} illustrates the distinction between qualitative and parametric inversion at $J=15$. The imaging functional correctly localizes the scatterer and outlines its annular geometry, but sidelobes fragment the threshold support. The NLS solution instead produces a compact annular reconstruction from the same measurements.\\
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=\columnwidth]{Final Paper/figures/fig3_width_vs_J.png}
+    \caption{Measured FWHM of the kernel $|K_J(0,x_2)|$ as a function of propagating modes $J$. The shaded band indicates $\pm\Delta x_2$ about the measured values, where $\Delta x_2=0.0404L_0$ is the transverse grid spacing. The dashed curve shows the empirical fit $W(J)=1.6(h/J)^{1.33}$.}
+    \label{fig:width}
+\end{figure}
+Figure~\ref{fig:width} confirms that increasing modal bandwidth continues to narrow the imaging kernel. The measured FWHM decreases from approximately $0.85L_0$ at $J=5$ to $0.12L_0$ at $J=20$. A power-law fit yields $W(J)=1.6(h/J)^{1.33}$, which is broadly consistent with the inverse-bandwidth prediction of Eq.~\eqref{eq:scaling}.\\
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=\columnwidth]{Final Paper/figures/fig2_error_vs_J.png}
+    \caption{Dimensionless relative support error [Eq.~\eqref{eq:error}] versus propagating modes $J$. Solid curves denote trial means and shaded regions denote $\pm1$ standard deviation. Top: imaging functional $I_z$ ($20$ trials per value of $J$). Bottom: NLS inversion ($3$ trials) at $10\%$ noise, with an additional $2\%$ noise test at $k=12$ ($J=15$). The horizontal dotted line indicates $E=1.1$.}
+    \label{fig:error}
+\end{figure}
+The central result emerges by comparing Figs.~\ref{fig:width} and ~\ref{fig:error}. If kernel width alone controlled support recovery, the reconstruction error would continue decreasing as $W(J)\to0$. Instead, the imaging-functional error plateaus near $E\approx1.1$ across $J=12$--$17$ despite continued kernel narrowing.\\
+The close agreement between the $2\%$ and $10\%$ noise experiments indicate that this floor is not noise dominated. Rather, sidelobes, thresholding, and wave interactions become the dominant limitations. On the same $J=15$ data, NLS achieves $E=0.409\pm0.054$, demonstrating that the measurements contain substantially more information than is recovered by thresholding the imaging functional.\\
+The improved NLS performance raises a natural question: does the parametric inversion succeed because it uses additional prior information, or because the measurements contain information that the imaging functional fails to exploit? To investigate this distinction, we examine the conditioning of the four-parameter inverse problem.\\
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=\columnwidth]{Final Paper/figures/fig4_jacobian_spectra.png}
+    \caption{Median singular values the NLS Jacobian $J_{NLS}$ versus $J$ at $10\%$ noise.}
+    \label{fig:jac}
+\end{figure}
+Figure~\ref{fig:jac} suggests that local non-uniqueness is not the primary limitation within the annular parametrization. At $J=15$ ($10\%$ noise), the median singular values are $67.82,\,42.27,\,31.77,$ and $15.47$, giving a condition number of approximately $4.4$. Within this four-parameter model, location, size, and contrast remain distinguishable. Across three trials, NLS recovers $c_1=0.034\pm0.014L_0$, $c_2=2.008\pm0.002L_0$, $r_{in}=0.289\pm0.002L_0$, $r_{out}=0.577\pm0.003L_0$, and $q_0=0.202\pm0.001L_0$, with a median relative residual of $0.147$.\\
+Linearized covariance $\text{Cov}(\hat{\bm{m}})=\sigma_{re}^2(J^\top_{NLS}J_{NLS})^{-1}$, predicts formal standard deviations below $5\times10^{-4}$~\cite{scales2027inverse}, substantially smaller than the observed trial-to-trial variability. Practical uncertainties are therefore dominated by model and optimization errors rather than measurement noise alone. The contrast between imaging and NLS suggests that the apparent imaging floor is not solely a consequence of the measurements. Rather, it depends on how prior information is incorporated into the inversion and whether the resulting parameterization is sufficiently well conditioned.\\
+Several limitations bound the interpretation of these results. First, the NLS inversion employs the same annular parameterization used to generate the synthetic data and therefore represents an optimistic baseline. Second, the highest-wavenumber experiments exhibit increased nonlinearity and occasional cycle-skipping, producing larger residuals and greater trial-to-trial variability. Third, discretization effects influence the measured FWHM through pixel-level width quantization. Future work could assess these effects using alternative object shapes, finer grids, and less restrictive parameterizations.\\
+Increasing the number of propagating modes narrows the waveguide imaging kernel approximately according to the expected inverse-bandwidth trend, but support recovery does not improve indefinitely. Once the kernel width reaches the scale of the ring wall, the imaging-functional
+error stalls near $E\approx1.1$ despite continued kernel narrowing. A well-conditioned four-parameter nonlinear least-squares inversion, however, continues to extract quantitative geometric information from the same measurements. These results suggest that practical resolution
+in waveguide inverse scattering depends not only on modal bandwidth but also on the prior information and parameterization used to interpret the data.
+
+\begin{acknowledgments}
+The computational framework used in this project was adapted from a 2025 SUMaR REU project on direct and inverse scattering in acoustic waveguides developed by Jordan Tierney, Xavier Diamond, and Selena Nguyen under the guidance of Dinh-Liem Nguyen. The waveguide formulation, modal radiation condition, Green-function representation, Lippmann-Schwinger framework, periodization strategy, and FFT-based forward solver originated from that project.\\
+Microsoft Copilot was used to reconfigure figures to better fit the scaling format of the paper.
+\end{acknowledgments}
+
+\bibliography{refs}
+
+\end{document}
